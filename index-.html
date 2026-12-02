@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virada Ecom — diagnóstico</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root { --accent: #3B82F6; --accent2: #7FA8FF; }
+  html, body { margin: 0; height: 100%; background: #05070D; font-family: 'Inter', system-ui, sans-serif; }
+  h1, h2, .vdisplay { font-family: 'Space Grotesk', system-ui, sans-serif; }
+  a { text-decoration: none; }
+  .opt { background:#10141C; border:1px solid #1A2230; color:#F3F1EC; border-radius:14px; padding:18px 20px; font-size:15px; font-weight:500; text-align:left; cursor:pointer; width:100%; box-sizing:border-box; }
+  .opt:hover { border-color:#2A3344; }
+  .chip { background:#10141C; border:1px solid #1A2230; border-radius:999px; padding:8px 14px; font-size:12.5px; color:#C7C9CE; }
+  .step { display:flex; flex-direction:column; gap:24px; }
+  .dot { width:16px; height:4px; border-radius:2px; background:#1A2230; }
+  .dot.on { background:var(--accent); }
+</style>
+</head>
+<body>
+
+<div style="width: 100%; min-height: 100vh; background: linear-gradient(rgba(5,7,13,.6), rgba(5,7,13,.6)), url('davi-foto.png') center 28%/cover no-repeat, #05070D; color: #F3F1EC; display: flex; justify-content: center; box-sizing: border-box; padding: 48px 20px 64px;">
+  <div style="width: 100%; max-width: 560px; display: flex; flex-direction: column; gap: 28px;">
+
+    <div style="display:flex; align-items:center; justify-content:flex-end;">
+      <div style="display:flex; gap:6px;" id="dots">
+        <span class="dot" id="dot1"></span>
+        <span class="dot" id="dot2"></span>
+        <span class="dot" id="dot3"></span>
+        <span class="dot" id="dot4"></span>
+        <span class="dot" id="dot5"></span>
+      </div>
+    </div>
+
+    <div id="steps"></div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  var WHATSAPP_NUMBER = '5547997065975';
+  function contactUrl(msg) {
+    return 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg);
+  }
+
+  var FASES = [
+    { key: 'inicio', label: 'Ainda não comecei a vender', text: 'ainda não começou a vender' },
+    { key: 'sememlucro', label: 'Já vendo, mas não sei se tenho lucro', text: 'já vendendo, mas sem certeza do lucro' },
+    { key: 'escalar', label: 'Vendo com lucro, quero escalar', text: 'vendendo com lucro e querendo escalar' }
+  ];
+  var PROBLEMAS = [
+    { key: 'preco', label: 'Não sei precificar certo',
+      titulo: 'Preço no chute', texto: 'Seu preço provavelmente não está cobrindo taxa, imposto e ainda deixando lucro de verdade. A conta certa é: preço = custo ÷ (1 − taxas − imposto − lucro desejado). É a etapa Precificar do método V.P.A. — e costuma ser o que mais destrava uma operação travada.' },
+    { key: 'anuncio', label: 'Anúncio tem visita, mas não vende',
+      titulo: 'Visita sem venda', texto: 'Quando o anúncio aparece mas não converte, quase nunca é o Ads — é foto, título ou ficha técnica perdendo pra quem está ao lado. É a etapa Anunciar do método: ajustar o anúncio antes de gastar mais em visualização.' },
+    { key: 'taxa', label: 'As taxas comem meu lucro sem eu perceber',
+      titulo: 'Taxa escondida comendo seu lucro', texto: 'Na Shopee, por exemplo, tem uma taxa fixa de R$4,50 por venda que em produto barato pesa mais que a própria comissão. Vendendo em kit, essa taxa se dilui e a margem aparece de novo. É conta, não sorte.' },
+    { key: 'validacao', label: 'Não sei o que vender / não validei o produto',
+      titulo: 'Produto sem validação', texto: 'Antes de criar o anúncio é preciso checar se o produto tem busca de verdade e com que preço os concorrentes já vendem. Pular essa etapa é o motivo mais comum de meses de esforço sem resultado.' },
+    { key: 'fornecedor', label: 'Não tenho fornecedor confiável',
+      titulo: 'Fornecedor é o elo fraco', texto: 'Sem fornecedor confiável, o resto da operação não tem base — preço, prazo e qualidade ficam fora do seu controle. Resolver isso vem antes de qualquer anúncio.' }
+  ];
+  var PLATAFORMAS = [
+    { key: 'ml', label: 'Só Mercado Livre', text: 'no Mercado Livre' },
+    { key: 'shopee', label: 'Só Shopee', text: 'na Shopee' },
+    { key: 'ambos', label: 'Os dois', text: 'no Mercado Livre e na Shopee' },
+    { key: 'nenhum', label: 'Ainda não vendo em nenhum', text: 'ainda sem vender em nenhuma plataforma' }
+  ];
+  var TEMPOS = [
+    { key: 'pouco', label: 'Menos de 1 hora por dia', text: 'com menos de 1h por dia disponível' },
+    { key: 'medio', label: 'De 1 a 3 horas por dia', text: 'com 1 a 3h por dia disponível' },
+    { key: 'alto', label: 'Mais de 3 horas por dia', text: 'com mais de 3h por dia disponível' }
+  ];
+  var OBJETIVOS = [
+    { key: 'extra', label: 'Quero uma renda extra', text: 'buscando uma renda extra' },
+    { key: 'substituir', label: 'Quero substituir meu emprego atual', text: 'buscando substituir o emprego atual' },
+    { key: 'escalar2', label: 'Quero escalar o que já tenho', text: 'buscando escalar o que já tem' }
+  ];
+
+  var state = { step: 0, fase: null, problema: null, plataforma: null, tempo: null, objetivo: null, copied: false };
+
+  function findKey(list, key) {
+    for (var i = 0; i < list.length; i++) if (list[i].key === key) return list[i];
+    return null;
+  }
+
+  function optionsHtml(list, pickFn) {
+    var html = '';
+    for (var i = 0; i < list.length; i++) {
+      html += '<button type="button" class="opt" data-key="' + list[i].key + '" data-pick="' + pickFn + '">' + list[i].label + '</button>';
+    }
+    return html;
+  }
+
+  function render() {
+    var stepsEl = document.getElementById('steps');
+    var s = state.step;
+
+    for (var i = 1; i <= 5; i++) {
+      document.getElementById('dot' + i).className = 'dot' + (s >= (i - 1) ? ' on' : '');
+    }
+
+    var html = '';
+    if (s === 0) {
+      html = '<div class="step">' +
+        '<div style="display:flex; flex-direction:column; gap:8px;">' +
+          '<div style="font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent2);">Pergunta 1 de 5</div>' +
+          '<h1 style="margin:0; font-size:clamp(22px,3.4vw,28px); font-weight:700;" class="vdisplay">Em qual fase sua operação está hoje?</h1>' +
+        '</div>' +
+        '<div style="display:flex; flex-direction:column; gap:12px;">' + optionsHtml(FASES, 'fase') + '</div>' +
+      '</div>';
+    } else if (s === 1) {
+      html = '<div class="step">' +
+        '<div style="display:flex; flex-direction:column; gap:8px;">' +
+          '<div style="font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent2);">Pergunta 2 de 5</div>' +
+          '<h1 style="margin:0; font-size:clamp(22px,3.4vw,28px); font-weight:700;" class="vdisplay">Qual é o seu maior problema agora?</h1>' +
+        '</div>' +
+        '<div style="display:flex; flex-direction:column; gap:12px;">' + optionsHtml(PROBLEMAS, 'problema') + '</div>' +
+      '</div>';
+    } else if (s === 2) {
+      html = '<div class="step">' +
+        '<div style="display:flex; flex-direction:column; gap:8px;">' +
+          '<div style="font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent2);">Pergunta 3 de 5</div>' +
+          '<h1 style="margin:0; font-size:clamp(22px,3.4vw,28px); font-weight:700;" class="vdisplay">Em qual plataforma você vende?</h1>' +
+        '</div>' +
+        '<div style="display:flex; flex-direction:column; gap:12px;">' + optionsHtml(PLATAFORMAS, 'plataforma') + '</div>' +
+      '</div>';
+    } else if (s === 3) {
+      html = '<div class="step">' +
+        '<div style="display:flex; flex-direction:column; gap:8px;">' +
+          '<div style="font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent2);">Pergunta 4 de 5</div>' +
+          '<h1 style="margin:0; font-size:clamp(22px,3.4vw,28px); font-weight:700;" class="vdisplay">Quanto tempo por dia você dedica à operação?</h1>' +
+        '</div>' +
+        '<div style="display:flex; flex-direction:column; gap:12px;">' + optionsHtml(TEMPOS, 'tempo') + '</div>' +
+      '</div>';
+    } else if (s === 4) {
+      html = '<div class="step">' +
+        '<div style="display:flex; flex-direction:column; gap:8px;">' +
+          '<div style="font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent2);">Pergunta 5 de 5</div>' +
+          '<h1 style="margin:0; font-size:clamp(22px,3.4vw,28px); font-weight:700;" class="vdisplay">Qual é o seu maior objetivo com o e-commerce agora?</h1>' +
+        '</div>' +
+        '<div style="display:flex; flex-direction:column; gap:12px;">' + optionsHtml(OBJETIVOS, 'objetivo') + '</div>' +
+      '</div>';
+    } else if (s === 5) {
+      var problema = findKey(PROBLEMAS, state.problema);
+      var fase = findKey(FASES, state.fase);
+      var plataforma = findKey(PLATAFORMAS, state.plataforma);
+      var tempo = findKey(TEMPOS, state.tempo);
+      var objetivo = findKey(OBJETIVOS, state.objetivo);
+      html = '<div class="step">' +
+        '<div style="display:flex; flex-direction:column; gap:10px;">' +
+          '<div style="font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--accent2);">Seu diagnóstico</div>' +
+          '<h1 style="margin:0; font-size:clamp(24px,3.8vw,32px); font-weight:700; letter-spacing:-0.01em;" class="vdisplay">' + (problema ? problema.titulo : '') + '</h1>' +
+        '</div>' +
+        '<p style="margin:0; font-size:15px; line-height:1.65; color:#C7C9CE;">' + (problema ? problema.texto : '') + '</p>' +
+        '<div style="display:flex; flex-wrap:wrap; gap:8px;">' +
+          '<span class="chip">' + (fase ? fase.text : '') + '</span>' +
+          '<span class="chip">' + (plataforma ? plataforma.text : '') + '</span>' +
+          '<span class="chip">' + (tempo ? tempo.text : '') + '</span>' +
+          '<span class="chip">' + (objetivo ? objetivo.text : '') + '</span>' +
+        '</div>' +
+        '<div style="display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:8px;">' +
+          '<a href="#" id="ctaBtn" style="width:100%; box-sizing:border-box; text-align:center; background:var(--accent); color:#F7F9FC; font-weight:600; font-size:15px; padding:16px 22px; border-radius:10px;">Quero saber como a mentoria resolve isso</a>' +
+          '<span style="font-size:12.5px; color:#6E7077;">vai abrir o WhatsApp já com sua mensagem preenchida</span>' +
+          '<button type="button" id="restartBtn" style="background:none; border:none; color:#6E7077; font-size:13px; cursor:pointer; margin-top:4px;">Refazer diagnóstico</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    stepsEl.innerHTML = html;
+    bindEvents();
+  }
+
+  function fallbackCopy(text, done) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    } catch (e) {}
+  }
+
+  function bindEvents() {
+    var opts = document.querySelectorAll('.opt');
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].addEventListener('click', function () {
+        var field = this.getAttribute('data-pick');
+        var key = this.getAttribute('data-key');
+        state[field] = key;
+        state.step += 1;
+        render();
+      });
+    }
+    var cta = document.getElementById('ctaBtn');
+    if (cta) {
+      cta.addEventListener('click', function (e) {
+        var fase = findKey(FASES, state.fase);
+        var plataforma = findKey(PLATAFORMAS, state.plataforma);
+        var problema = findKey(PROBLEMAS, state.problema);
+        var objetivo = findKey(OBJETIVOS, state.objetivo);
+        var msg = 'Oi! Fiz o diagnóstico da Virada Ecom. Hoje estou ' + (fase ? fase.text : '') + ', vendendo ' + (plataforma ? plataforma.text : '') + '. Meu maior gargalo: ' + (problema ? problema.titulo : '') + '. Meu objetivo agora é: ' + (objetivo ? objetivo.text : '') + '. Quero saber como a mentoria me ajuda a resolver isso.';
+        fallbackCopy(msg, function () {});
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg);
+        }
+        cta.href = contactUrl(msg);
+        cta.target = '_blank';
+        cta.rel = 'noopener';
+      });
+    }
+    var restart = document.getElementById('restartBtn');
+    if (restart) {
+      restart.addEventListener('click', function () {
+        state = { step: 0, fase: null, problema: null, plataforma: null, tempo: null, objetivo: null, copied: false };
+        render();
+      });
+    }
+  }
+
+  render();
+})();
+</script>
+
+</body>
+</html>
